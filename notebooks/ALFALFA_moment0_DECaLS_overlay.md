@@ -7,7 +7,7 @@ jupyter:
       extension: .md
       format_name: markdown
       format_version: '1.3'
-      jupytext_version: 1.19.1
+      jupytext_version: 1.19.8
   kernelspec:
     display_name: Python 3 (ipykernel)
     language: python
@@ -162,7 +162,7 @@ In the original example grid (1044+13a) there is a clear artifact near the cente
 
 ```python
 #Use the load_grid function again, but now also load the weights cube
-cube, freq, vel, grid_wcs, header, wgt_cube, wgt_header = load_grid(data_path,'1044','13','a',include_weights=True)
+cube, freq, vel, grid_wcs, header, wgt_cube, wgt_header = load_grid(data_path,grid_ra,grid_dec,freq_slice,include_weights=True)
 ```
 
 ```python
