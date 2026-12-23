@@ -22,6 +22,7 @@ It can also overlay optical detections from Durbala et al. 2020 by calling out t
 
 ```{code-cell} ipython3
 import copy, os, sys
+import astroquery
 from astropy.coordinates import SkyCoord
 import astropy.constants as const
 from astropy.io import fits
@@ -32,7 +33,7 @@ from matplotlib import colors
 import matplotlib.pyplot as plt
 import numpy as np
 from astroquery.vizier import Vizier
-viz = Vizier(find_mirror=True)
+vizier_servers = astroquery.vizier.conf.servers_list
 
 #Add the scripts directory path
 scripts_path = os.path.abspath("../scripts")
@@ -145,10 +146,16 @@ cube_d_norm = cube_d_norm * wgt_cube_d / np.max(wgt_cube_d)
 ```{code-cell} ipython3
 # Optional: plot the location of the galaxies
 # Open Durbala+2020 tables from CDS
-durb1 = Vizier(catalog="J/AJ/160/271/table1", columns=['*', '_RAJ2000', '_DEJ2000'], row_limit=-1, vizier_server=viz.VIZIER_SERVER).query_constraints()[0]
-durb2 = Vizier(catalog="J/AJ/160/271/table2", columns=['*', '_RAJ2000', '_DEJ2000'], row_limit=-1, vizier_server=viz.VIZIER_SERVER).query_constraints()[0]
 
-durb1_coord = SkyCoord(durb1['_RAJ2000'],durb1['_DEJ2000'],unit='deg')
+# Loop over Vizier servers in case CDS is down
+for server in vizier_servers:
+    try:
+        durb1 = Vizier(catalog="J/AJ/160/271/table1", columns=['*', '_RAJ2000', '_DEJ2000'], row_limit=-1, vizier_server=server).query_constraints()[0]
+        durb2 = Vizier(catalog="J/AJ/160/271/table2", columns=['*', '_RAJ2000', '_DEJ2000'], row_limit=-1, vizier_server=server).query_constraints()[0]
+        durb1_coord = SkyCoord(durb1['_RAJ2000'],durb1['_DEJ2000'],unit='deg')
+        break
+    except:
+        print(f"Failed to connect to {server}")
 ```
 
 ```{code-cell} ipython3
